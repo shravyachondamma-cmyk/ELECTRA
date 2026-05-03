@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELECTRA | Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .cyber-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.3);
+        }
+
+        .tile-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Layout Control */
+        .hidden-view {
+            display: none !important;
+        }
+
+        .active-view {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Scrollbars */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+
+        /* Enlarged Verification Box */
+        .enlarged-input {
+            font-size: 1.1rem;
+            min-height: 200px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-6">
+
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto mb-12 flex justify-between items-center">
+        <div>
+            <h1 class="cyber-font text-3xl font-bold tracking-widest text-blue-400">ELECTRA</h1>
+            <p class="text-gray-400 text-sm mt-1">Welcome, <span id="username" class="text-white font-bold"></span></p>
+        </div>
+        <button id="back-btn" onclick="showHome()"
+            class="hidden bg-slate-800 hover:bg-slate-700 px-6 py-2 rounded-full border border-white/10 text-sm transition-all">
+            ← Dashboard
+        </button>
+    </header>
+
+    <main class="max-w-7xl mx-auto">
+        <!-- VIEW 1: HOME DASHBOARD -->
+        <div id="home-view" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Authenticity Tile -->
+            <div onclick="openTile('auth-view')"
+                class="glass-card p-8 rounded-3xl cursor-pointer text-center border-green-500/30">
+                <div class="tile-icon">🛡️</div>
+                <h3 class="cyber-font text-xl mb-2 text-green-400">Authenticity</h3>
+                <p class="text-gray-400 text-sm">Verify document signatures (SHA-256).</p>
+            </div>
+
+            <!-- Home Page: Booth Tile (Unified Style) -->
+            <div onclick="openTile('booth-view')"
+                class="glass-card p-8 rounded-3xl cursor-pointer text-center border-blue-500/10">
+                <!-- Icon Container: Matching the scale of other tiles -->
+                <div class="mb-4 opacity-90">
+                    <span class="text-4xl">📍</span>
+                </div>
+                <h3 class="cyber-font text-xl mb-2 text-blue-400">Booth Locator</h3>
+
+                <!-- Title: Using font-cyber and tracking-widest for that technical look -->
+                </h3>
+
+                <!-- Description: Standardized gray text with tight leading -->
+                <p class="text-gray-400  ">
+                    Real-time coordinates and secure status tracking.
+                </p>
+
+            </div>
+            <!-- Crowd Logic Tile -->
+            <div onclick="openTile('crowd-view')"
+                class="glass-card p-8 rounded-3xl cursor-pointer text-center border-orange-500/10">
+                <div class="tile-icon">📊</div>
+                <h3 class="cyber-font text-xl mb-2 text-orange-400">Crowd Logic</h3>
+                <p class="text-gray-400 text-sm">Polling station occupancy reports.</p>
+            </div>
+
+            <!-- Candidates Tile -->
+            <div onclick="openTile('candidate-view')"
+                class="glass-card p-8 rounded-3xl cursor-pointer text-center border-purple-500/10">
+                <div class="tile-icon">👤</div>
+                <h3 class="cyber-font text-xl mb-2 text-purple-400">Candidates</h3>
+                <p class="text-gray-400 text-sm">Affidavits & credential verification.</p>
+            </div>
+
+            <!-- T-Minus Tile -->
+            <div onclick="openTile('timeline-view')"
+                class="glass-card p-8 rounded-3xl cursor-pointer text-center border-pink-100/10">
+                <div class="tile-icon">⏳</div>
+                <h3 class="cyber-font text-xl mb-2 text-pink-400">T-Minus</h3>
+                <p class="text-gray-400 text-sm">Phase countdown & tracking.</p>
+            </div>
+
+            <!-- Fact-Check Radar Tile -->
+            <div onclick="openTile('radar-view')"
+                class="glass-card p-8 rounded-3xl cursor-pointer text-center border-red-500/40 relative overflow-hidden group">
+                <div
+                    class="absolute -top-2 -right-2 bg-red-600 text-white text-[8px] font-bold px-2 py-1 rounded-bl-lg animate-pulse">
+                    LIVE THREAT SCAN</div>
+                <div class="tile-icon">📡</div>
+                <h3 class="cyber-font text-xl mb-2 text-red-400">Fact-Check Radar</h3>
+                <p class="text-gray-400 text-sm">Detecting viral misinformation & booth rumors.</p>
+            </div>
+
+            <!-- ECI Intelligence Tile: Max Width with Synchronized Styles -->
+            <div
+                class="md:col-span-3 w-full cyber-font text-xl mb-2 text-yellow-400 rounded-3xl p-8 hover:border-blue-500/50 transition-all flex flex-col md:flex-row justify-between items-center gap-6">
+
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-4xl">🇮🇳</span>
+                        <span
+                            class="bg-blue-500/20 text-yellow-400 text-[10px] px-3 py-1 rounded-full font-bold animate-pulse tracking-widest">LIVE
+                            INTELLIGENCE</span>
+                    </div>
+
+                    <!-- Font-cyber and tracking-widest applied for project consistency -->
+                    <h2 class="text-yellow font-cyber tracking-widest text-xl uppercase">
+                        Election Commission of India Portal
+                    </h2>
+
+                    <p class="text-gray-400 text-xs mt-2 leading-relaxed max-w-2xl">
+                        Access official press releases, real-time 2026 assembly election updates, and comprehensive
+                        legal frameworks including the Representation of the People Act.
+                    </p>
+                </div>
+
+                <!-- Action Links: Organized horizontally for the wide layout -->
+                <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+                    <a href="https://www.eci.gov.in/issue-details-page/press-releases" target="_blank"
+                        class="flex items-center justify-center gap-3 bg-blue-600/10 border border-blue-500/30 px-6 py-4 rounded-2xl hover:bg-blue-600/20 transition-all group min-w-[200px]">
+                        <span class="text-blue-400 text-xs font-bold uppercase tracking-widest">Ongoing News</span>
+                        <span class="text-blue-400 group-hover:translate-x-1 transition-transform">→</span>
+                    </a>
+
+                    <a href="https://www.eci.gov.in/election-laws" target="_blank"
+                        class="flex items-center justify-center gap-3 bg-white/5 border border-white/10 px-6 py-4 rounded-2xl hover:bg-white/10 transition-all group min-w-[200px]">
+                        <span class="text-gray-300 text-xs font-bold uppercase tracking-widest">Election Laws</span>
+                        <span class="text-gray-400 group-hover:translate-x-1 transition-transform">→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- 1. Ensure the library is loaded -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+    </script>
+
+    <!-- VIEW 2: AI COMMAND HUB (Hidden by default) -->
+    <div id="ai-view" class="hidden-view max-w-2xl mx-auto glass-card rounded-3xl p-6 flex flex-col shadow-2xl">
+        <h2 class="cyber-font text-lg text-blue-400 mb-4 border-b border-white/5 pb-2 text-center uppercase">Intel
+            Command Node</h2>
+        <div id="chat-window"
+            class="h-80 overflow-y-auto space-y-4 mb-4 bg-black/40 p-4 rounded-xl border border-white/5 custom-scrollbar text-sm">
+            <p class="text-blue-400/50 italic">Encrypted link established. Awaiting query...</p>
+        </div>
+        <div class="flex gap-2 bg-slate-900 p-1.5 rounded-xl border border-white/10">
+            <input type="text" id="user-input" class="flex-grow bg-transparent p-2 outline-none text-sm"
+                placeholder="Ask about election laws..." onkeypress="if(event.key === 'Enter') askAI()">
+            <button onclick="askAI()"
+                class="bg-blue-600 hover:bg-blue-500 px-6 py-2 rounded-lg font-bold text-xs">ASK</button>
+        </div>
+    </div>
+
+    <!-- VIEW 3: AUTHENTICITY PORTAL (Scenario: Digital Signature Verification) -->
+    <div id="auth-view" class="hidden-view max-w-4xl mx-auto glass-card rounded-3xl p-10 border-green-500/20">
+        <div class="flex justify-between items-start mb-8">
+            <div class="text-left">
+                <h2 class="cyber-font text-3xl mb-1 text-green-400 uppercase tracking-tighter">Election Ledger Verify
+                </h2>
+                <p class="text-gray-500 text-xs font-mono">INTEGRITY PROTOCOL: SHA-256 DIGITAL FINGERPRINT</p>
+            </div>
+            <div class="bg-green-500/10 border border-green-500/30 p-2 rounded text-[10px] text-green-500 font-mono">
+                SECURE_NODE_04
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <div>
+                <label class="block text-[10px] font-bold text-gray-400 uppercase mb-2 ml-1 text-left">Input Document
+                    Content (e.g., Form 17C or Affidavit Data)</label>
+                <textarea id="doc-input"
+                    class="enlarged-input w-full bg-black/40 p-6 rounded-2xl border border-white/10 text-white outline-none focus:border-green-500 transition-all custom-scrollbar font-mono text-sm"
+                    placeholder="Paste electronic record data here for integrity check..."></textarea>
+            </div>
+
+            <button onclick="generateHash()"
+                class="w-full bg-green-600 hover:bg-green-500 py-5 rounded-2xl font-bold text-sm tracking-widest transition-all shadow-[0_0_20px_rgba(22,163,74,0.3)]">
+                VERIFY AGAINST BLOCKCHAIN LEDGER
+            </button>
+
+            <div id="hash-result" class="hidden mt-8 p-6 bg-slate-900/90 rounded-2xl border-l-4 border-green-500">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-green-500 text-[10px] font-bold uppercase tracking-widest">Verification
+                        Successful</span>
+                    <span id="auth-signer" class="text-gray-500 text-[9px] font-mono"></span>
+                </div>
+                <p id="hash-text"
+                    class="font-mono text-xs break-all text-green-400/90 leading-relaxed text-left mb-4 bg-black/30 p-3 rounded">
+                </p>
+                <div class="flex gap-4">
+                    <div class="text-[10px] text-gray-400">STATUS: <span id="auth-status" class="text-white"></span>
+                    </div>
+                    <div class="text-[10px] text-gray-400">TIMESTAMP: <span id="auth-time" class="text-white"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Placeholder Views -->
+    <!-- VIEW 4: CROWD LOGIC (Updated to show analytics) -->
+    <div id="crowd-view" class="hidden-view max-w-4xl mx-auto glass-card rounded-3xl p-10 text-center">
+        <h2 class="cyber-font text-3xl mb-2 text-orange-400 uppercase tracking-tighter">Crowd Analytics Engine</h2>
+        <p class="text-gray-500 text-sm mb-8">Real-time telemetry from active polling stations.</p>
+
+        <!-- Analytics Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-black/40 p-6 rounded-2xl border border-orange-500/20">
+                <div class="text-orange-500/50 text-[10px] font-bold uppercase mb-1">Queue Density</div>
+                <div id="dens-val" class="text-3xl font-bold cyber-font">--%</div>
+            </div>
+            <div class="bg-black/40 p-6 rounded-2xl border border-orange-500/20">
+                <div class="text-orange-500/50 text-[10px] font-bold uppercase mb-1">Avg. Wait Time</div>
+                <div id="wait-val" class="text-3xl font-bold cyber-font">--m</div>
+            </div>
+            <div class="bg-black/40 p-6 rounded-2xl border border-orange-500/20">
+                <div class="text-orange-500/50 text-[10px] font-bold uppercase mb-1">Sentiment</div>
+                <div id="sent-val" class="text-3xl font-bold cyber-font text-green-400">--</div>
+            </div>
+        </div>
+
+        <div id="crowd-status"
+            class="py-3 px-6 bg-orange-500/10 border border-orange-500/30 rounded-xl text-orange-400 font-mono text-xs inline-block">
+            INITIALIZING DATA STREAM...
+        </div>
+    </div>
+    <!-- VIEW 5: DETAILED BOOTH INTELLIGENCE (Hidden by default) -->
+    <!-- VIEW: BOOTH DETAIL -->
+    <div id="booth-view" class="hidden-view w-full px-4">
+        <div class="bg-slate-900/50 border border-white/10 rounded-3xl p-6">
+            <h2 class="text-blue-400 font-cyber mb-4">Live Booth Map</h2>
+
+            <!-- The Map lives here now -->
+            <div class="w-full h-[500px] rounded-2xl overflow-hidden border border-white/5">
+                <iframe src="https://www.google.com/maps/embed?..." width="100%" height="100%" style="border:0;"
+                    allowfullscreen="" loading="lazy">
+                </iframe>
+            </div>
+
+            <div class="mt-6 grid grid-cols-2 gap-4">
+                <div class="p-4 bg-white/5 rounded-xl">
+                    <span class="text-[10px] text-gray-500 block uppercase">Active Booths</span>
+                    <span class="text-xl font-bold text-white">1,240</span>
+                </div>
+                <div class="p-4 bg-white/5 rounded-xl">
+                    <span class="text-[10px] text-gray-500 block uppercase">Status</span>
+                    <span class="text-xl font-bold text-green-500">SECURE</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIDES INTEGRATION -->
+        <div class="border-t border-white/10 pt-8">
+            <h3 class="cyber-font text-lg text-white uppercase tracking-widest mb-6">Transport Logistics (Rides)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Uber Deep Link -->
+                <a href="https://m.uber.com/ul/?action=setPickup&pickup=my_location" target="_blank"
+                    class="flex items-center justify-between bg-black/60 border border-white/10 p-5 rounded-2xl hover:border-white/40 transition-all group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-white rounded flex items-center justify-center font-bold text-black">U
+                        </div>
+                        <div>
+                            <p class="text-white font-bold text-sm">Uber</p>
+                            <p class="text-[9px] text-gray-500 uppercase">Book a Ride</p>
+                        </div>
+                    </div>
+                    <span class="text-blue-400">→</span>
+                </a>
+                <!-- Rapido Link -->
+                <a href="https://www.rapido.bike/" target="_blank"
+                    class="flex items-center justify-between bg-yellow-500/10 border border-yellow-500/20 p-5 rounded-2xl hover:border-yellow-500/50 transition-all group">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-10 h-10 bg-yellow-500 rounded flex items-center justify-center font-bold text-black text-[9px]">
+                            RAPIDO</div>
+                        <div>
+                            <p class="text-yellow-500 font-bold text-sm">Rapido</p>
+                            <p class="text-[9px] text-gray-500 uppercase">Bike & Auto</p>
+                        </div>
+                    </div>
+                    <span class="text-yellow-500">→</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    </main>
+    <script>
+        // ... (Keep your existing openTile, showHome, askAI, and generateHash functions)
+
+        // NEW: Crowd Logic Activation
+        async function updateCrowdAnalytics() {
+            // Only fetch if the crowd view is currently visible
+            if (document.getElementById('crowd-view').classList.contains('hidden-view')) return;
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/crowd-logic');
+                const data = await response.json();
+
+                document.getElementById('dens-val').innerText = data.density;
+                document.getElementById('wait-val').innerText = data.wait_time;
+                document.getElementById('sent-val').innerText = data.sentiment;
+                document.getElementById('crowd-status').innerText = `NODE STATUS: ${data.status} | LAST UPDATED: ${new Date().toLocaleTimeString()}`;
+
+                // Dynamic Color for Sentiment
+                const sentEl = document.getElementById('sent-val');
+                sentEl.className = `text-3xl font-bold cyber-font ${data.sentiment === 'Alert' ? 'text-red-500' : 'text-green-400'}`;
+            } catch (e) {
+                document.getElementById('crowd-status').innerText = "CONNECTION_ERROR: Backend Offline";
+            }
+        }
+
+        // Auto-refresh every 5 seconds
+        setInterval(updateCrowdAnalytics, 5000);
+    </script>
+    <!-- VIEW 6: CANDIDATE DIRECTORY (Modified for real-time info) -->
+    <div id="candidate-view" class="hidden-view max-w-5xl mx-auto glass-card rounded-3xl p-8">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h2 class="cyber-font text-2xl text-purple-400 uppercase">Candidate Directory</h2>
+                <p class="text-gray-500 text-xs">Verified affidavits via ENCORE system.</p>
+            </div>
+            <div
+                class="bg-purple-500/10 border border-purple-500/30 px-4 py-2 rounded-lg text-purple-400 text-[10px] font-mono">
+                LIVE_SYNC: ACTIVE
+            </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="border-b border-white/10 text-gray-400 uppercase text-[10px] tracking-widest">
+                        <th class="pb-4 px-2">Candidate Name</th>
+                        <th class="pb-4">Party</th>
+                        <th class="pb-4">Constituency</th>
+                        <th class="pb-4">Status</th>
+                        <th class="pb-4 text-right">Self-Declared Assets</th>
+                    </tr>
+                </thead>
+                <tbody id="candidate-list" class="divide-y divide-white/5">
+                    <!-- Data will be injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+
+
+    </script>
+    <!-- VIEW 7: ELECTION COMMAND CENTER -->
+    <div id="timeline-view"
+        class="hidden-view max-w-2xl mx-auto glass-card rounded-3xl p-12 text-center border-emerald-500/30">
+        <div class="flex justify-between items-center mb-6">
+            <span class="text-emerald-500 font-mono text-xs animate-pulse">● LIVE OPS CENTER</span>
+            <span id="current-date" class="text-gray-400 font-mono text-xs">MAY 02, 2026</span>
+        </div>
+
+        <h2 class="cyber-font text-2xl mb-2 text-white uppercase tracking-widest">Counting Day Countdown</h2>
+        <div id="t-minus-display"
+            class="text-6xl font-bold cyber-font text-emerald-400 mb-6 drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]">
+            00d 00h 00m 00s
+        </div>
+
+        <!-- Security Radar Concept -->
+        <div class="grid grid-cols-2 gap-4 mt-6">
+            <div class="p-4 bg-white/5 rounded-xl border border-white/10">
+                <p class="text-gray-400 text-[10px] uppercase">Strong Room Status</p>
+                <p id="t-minus-status" class="text-emerald-400 font-bold">SEALED & SECURE</p>
+            </div>
+            <div class="p-4 bg-white/5 rounded-xl border border-white/10">
+                <p class="text-gray-400 text-[10px] uppercase">Live Intel</p>
+                <p id="live-intel" class="text-amber-400 text-xs font-mono">SYNCING DATA...</p>
+            </div>
+        </div>
+    </div>
+    <!-- VIEW 8: FACT-CHECK RADAR -->
+    <div id="radar-view" class="hidden-view max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Left: Threat Feed -->
+            <!-- Social Intelligence Feed: Spans 8 of 12 columns (Wider) -->
+            <div class="md:col-span-8 bg-slate-900/50 border border-white/10 rounded-2xl p-5">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-red-500 font-cyber tracking-widest text-lg">Social Intelligence Feed</h2>
+                    <span class="text-[10px] text-gray-500 font-mono uppercase">Scanning: Twitter, WhatsApp,
+                        Telegram</span>
+                </div>
+
+                <div id="threat-list" class="space-y-3">
+                    <!-- Feed items will now stretch to fill this wider 8-column space -->
+                </div>
+            </div>
+            <!-- Right: Analysis & Stats -->
+            <!-- Sentiment Analysis: Spans 4 of 12 columns (Standard) -->
+            <div class="md:col-span-4 bg-slate-900/50 border border-white/10 rounded-2xl p-5 flex flex-col">
+                <h2 class="text-blue-400 font-cyber tracking-widest text-lg mb-4">Sentiment Analysis</h2>
+
+                <!-- Graph Area -->
+                <div class="h-40 w-full">
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+
+                <!-- Stats Table (Filling the width) -->
+                <div class="mt-6 space-y-3 border-t border-white/5 pt-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400 uppercase">Panic Level</span>
+                        <span class="text-sm text-red-500 font-bold">High</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400 uppercase">Verified Sources</span>
+                        <span class="text-sm text-green-500 font-bold">12 Active</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    </main>
+
+    <script>
+
+        // Navigation Control
+        function openTile(viewId) {
+            // 1. Hide all potential views including the booth detail
+            const allViews = ['home-view', 'ai-view', 'auth-view', 'crowd-view', 'timeline-view', 'candidate-view', 'booth-view'];
+            allViews.forEach(v => {
+                const el = document.getElementById(v);
+                if (el) {
+                    el.classList.add('hidden-view');
+                    el.classList.remove('active-view');
+                }
+            });
+
+            // 2. Show the one you clicked
+            const target = document.getElementById(viewId);
+            if (target) {
+                target.classList.remove('hidden-view');
+                target.classList.add('active-view');
+                document.getElementById('back-btn').classList.remove('hidden');
+            }
+
+            // 3. Trigger Data Updates
+            if (viewId === 'candidate-view') updateCandidateDirectory();
+            if (viewId === 'crowd-view') updateCrowdAnalytics();
+            if (viewId === 'timeline-view') updateTMinus();
+            if (viewId === 'radar-view') {
+                setTimeout(() => {
+                    updateThreatRadar();
+                }, 150);
+            }
+        }
+        function showHome() {
+            // List every view ID here
+            const views = ['home-view', 'ai-view', 'auth-view', 'crowd-view', 'timeline-view', 'candidate-view', 'booth-view', 'radar-view'];
+
+            views.forEach(v => {
+                const el = document.getElementById(v);
+                if (el) {
+                    if (v === 'home-view') {
+                        el.classList.remove('hidden-view');
+                    } else {
+                        el.classList.add('hidden-view');
+                        el.classList.remove('active-view');
+                    }
+                }
+            });
+            document.getElementById('back-btn').classList.add('hidden');
+        }
+        // Current Election Data (May 3, 2026)
+        const socialThreats = [
+            {
+                source: 'WHATSAPP_API',
+                time: '09:42 AM',
+                msg: 'Viral audio claiming booth closure in Sector 4 is FABRICATED.',
+                risk: 'CRITICAL',
+                status: 'FLAGGED'
+            },
+            {
+                source: 'TELEGRAM_SCAN',
+                time: '09:38 AM',
+                msg: 'Coordinated bot activity detected spreading "Deepfake" candidate video.',
+                risk: 'HIGH',
+                status: 'ANALYZING'
+            },
+            {
+                source: 'TWITTER_OSINT',
+                time: '09:30 AM',
+                msg: 'Normal traffic patterns for #Election2026. No anomalies detected.',
+                risk: 'LOW',
+                status: 'VERIFIED'
+            }
+        ];
+        function runRadarTest() {
+            console.log("Initializing Dashboard Test...");
+
+            // Test 1: Populate Social Intelligence Feed
+            const feedContainer = document.getElementById('threat-list');
+            if (feedContainer) {
+                feedContainer.innerHTML = socialThreats.map(t => `
+            <div style="border-left: 4px solid ${t.risk === 'CRITICAL' ? '#ef4444' : '#f97316'};" 
+                 class="bg-white/5 p-3 mb-3 rounded-r-lg border border-white/10 shadow-lg">
+                <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                    <span>${t.source}</span>
+                    <span>${t.time}</span>
+                </div>
+                <p class="text-xs text-white mb-2">${t.msg}</p>
+                <div class="flex justify-between items-center">
+                    <span class="text-[9px] font-bold ${t.risk === 'CRITICAL' ? 'text-red-500' : 'text-orange-400'}">${t.risk}</span>
+                    <span class="text-[9px] text-blue-400 font-mono">${t.status}</span>
+                </div>
+            </div>
+        `).join('');
+                console.log("✅ Feed Populated");
+            } else {
+                console.error("❌ Could not find element with id='threat-list'");
+            }
+
+            // Test 2: Initialize Sentiment Graph
+            const ctx = document.getElementById('sentimentChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['06:00', '07:00', '08:00', '09:00'],
+                        datasets: [{
+                            data: [20, 45, 80, 95], // Simulating a spike in "Panic Level"
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2,
+                            pointRadius: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { display: false }, y: { display: false } }
+                    }
+                });
+                console.log("✅ Graph Initialized");
+            } else {
+                console.error("❌ Could not find <canvas id='sentimentChart'>");
+            }
+        }
+
+        // Automatically trigger test after 1 second
+        setTimeout(runRadarTest, 200);
+
+        function updateThreatRadar() {
+            // 1. Populate the Social Feed
+            const list = document.getElementById('threat-list');
+            if (list) {
+                // Using the socialThreats array from your previous code
+                list.innerHTML = socialThreats.map(t => `
+            <div class="bg-black/30 border border-white/5 p-4 rounded-2xl mb-4 hover:border-red-500/40 transition-all">
+                <div class="flex justify-between mb-2">
+                    <span class="text-[9px] bg-white/10 px-2 py-0.5 rounded text-gray-400">${t.source}</span>
+                    <span class="text-[8px] text-gray-600">${t.time}</span>
+                </div>
+                <p class="text-sm text-gray-200 leading-tight mb-2">"${t.msg}"</p>
+                <div class="flex justify-between text-[10px]">
+                    <span class="${t.risk === 'CRITICAL' ? 'text-red-500' : 'text-orange-400'} font-bold">${t.risk}</span>
+                    <span class="text-gray-500 italic uppercase">${t.status}</span>
+                </div>
+            </div>
+        `).join('');
+            }
+
+            // 2. Initialize the Sentiment Graph
+            const canvas = document.getElementById('sentimentChart');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+
+            // Clean up old charts to prevent overlapping
+            if (window.radarChart) {
+                window.radarChart.destroy();
+            }
+
+            window.radarChart = new Chart(ctx, {
+                type: 'line',
+                data: { /* your data */ },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // This allows the chart to fill the H-48 div properly
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { display: false, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Backend Connection Functions
+        async function askAI() {
+            const input = document.getElementById('user-input');
+            const chatWindow = document.getElementById('chat-window');
+            const val = input.value.trim();
+
+            if (!val) return;
+            // Function to handle Geolocation and Map embedding
+        }
+
+        // Function to update the T-Minus Command Center tile
+        async function updateTMinus() {
+            if (document.getElementById('timeline-view').classList.contains('hidden-view')) return;
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/t-minus');
+                const data = await response.json();
+
+                document.getElementById('t-minus-display').innerText = data.countdown;
+                document.getElementById('t-minus-status').innerText = data.phase;
+
+                // Use your intel field to display real-world security scenarios
+                const intelEl = document.getElementById('t-minus-status');
+                intelEl.innerHTML = `<span class="text-emerald-500">${data.phase}</span><br><span class="text-[10px] text-amber-500">${data.intel}</span>`;
+            } catch (e) {
+                console.error("Backend offline: May 4 counting data unreachable.");
+            }
+        }
+
+        async function updateCandidateDirectory() {
+            // 1. Guard check: ensure we only run when the view is active
+            if (document.getElementById('candidate-view').classList.contains('hidden-view')) return;
+
+            const listContainer = document.getElementById('candidate-list');
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/candidates');
+                const candidates = await response.json();
+
+                // 2. Use table row (tr) and data (td) tags to match your HTML table
+                listContainer.innerHTML = candidates.map(c => `
+            <tr class="hover:bg-white/5 transition-colors border-b border-white/5">
+                <td class="py-4 px-2">
+                    <div class="font-bold text-white">${c.name}</div>
+                    <div class="text-[10px] text-gray-500 font-mono">${c.zone || 'N/A'}</div>
+                </td>
+                <td class="py-4 text-gray-400 font-mono text-xs">${c.party}</td>
+                <td class="py-4 text-gray-400">${c.constituency}</td>
+                <td class="py-4">
+                    <span class="px-2 py-1 rounded text-[9px] font-bold ${c.status === 'IN EVM' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-blue-500/20 text-blue-400'} uppercase">
+                        ${c.status}
+                    </span>
+                </td>
+                <td class="py-4 text-right text-gray-300 font-mono text-xs">
+                    ${c.assets || '🛡️ SECURED'}
+                </td>
+            </tr>
+        `).join('');
+            } catch (e) {
+                console.error("Sync Error:", e);
+                listContainer.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-red-400">Failed to load live candidate feed.</td></tr>';
+            }
+        }
+        async function generateHash() {
+            const input = document.getElementById('doc-input');
+            const resultDiv = document.getElementById('hash-result');
+            const hashText = document.getElementById('hash-text');
+
+            if (!input.value.trim()) return;
+
+            // Show a small loading state on the button
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "COMPUTING HASH...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/api/verify?text=${encodeURIComponent(input.value)}`);
+                const data = await response.json();
+
+                // Populate real-world scenario data
+                hashText.innerText = data.hash;
+                document.getElementById('auth-status').innerText = data.status;
+                document.getElementById('auth-time').innerText = data.timestamp;
+                document.getElementById('auth-signer').innerText = `SIGNED BY: ${data.signer}`;
+
+                resultDiv.classList.remove('hidden');
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+            } catch (e) {
+                alert("Verification Server Offline. Critical for May 4 Operations.");
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+        // Run this when the page finishes loading
+        window.addEventListener('load', () => {
+            syncBoothTile(); // Activates tile location on load
+        });
+
+        async function syncBoothTile() {
+            const statusText = document.getElementById('tile-location-status');
+            const tileMap = document.getElementById('tile-booth-map');
+            const fullMap = document.getElementById('full-booth-map');
+            const loader = document.getElementById('tile-map-loader');
+
+            if (!navigator.geolocation) return;
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude: lat, longitude: lng } = position.coords;
+                    statusText.innerText = `SIGNAL LOCKED: ${lat.toFixed(2)}, ${lng.toFixed(2)}`;
+                    const mapUrl = `https://www.google.com/maps?q=polling+station&ll=${lat},${lng}&z=14&output=embed`;
+
+                    tileMap.src = mapUrl;
+                    fullMap.src = mapUrl;
+                    tileMap.onload = () => loader.classList.add('hidden');
+                },
+                (err) => { statusText.innerText = "GPS BLOCKED"; },
+                { enableHighAccuracy: true }
+            );
+        }
+        // Updated navigation function to handle the detail view
+        function openTile(viewId) {
+            // Hide all views
+            const allViews = ['home-view', 'ai-view', 'auth-view', 'crowd-view', 'timeline-view', 'candidate-view', 'booth-view'];
+            allViews.forEach(v => {
+                const el = document.getElementById(v);
+                if (el) {
+                    el.classList.add('hidden-view');
+                    el.classList.remove('active-view');
+                }
+            });
+
+
+            // Show selected view
+            const target = document.getElementById(viewId);
+            target.classList.remove('hidden-view');
+            target.classList.add('active-view');
+            document.getElementById('back-btn').classList.remove('hidden');
+
+            // Trigger specific updates
+            if (viewId === 'candidate-view') updateCandidateDirectory();
+            if (viewId === 'crowd-view') updateCrowdAnalytics();
+            if (viewId === 'timeline-view') updateTMinus();
+            if (viewId === 'booth-view') {
+                // Sync the large map in the detail view
+                const fullMap = document.getElementById('booth-map');
+                const tileMap = document.getElementById('tile-booth-map');
+                if (tileMap.src) {
+                    fullMap.src = tileMap.src;
+                    fullMap.classList.remove('hidden');
+                    document.getElementById('map-placeholder').classList.add('hidden');
+                }
+            }
+
+        }
+
+
+        // Keep the intervals active
+        setInterval(updateTMinus, 1000);
+    </script>
+</body>
+
+</html>

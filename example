@@ -1,0 +1,17 @@
+-----authenticity
+CONSTITUENCY: 158-BHABANIPUR
+POLLING_STATION: 24A
+EVM_ID: EVM-WB-2026-9932
+TOTAL_VOTES: 842
+STATUS: SEALED_STRONG_ROOM
+TIMESTAMP: 2026-05-02T18:30:00Z
+
+----Radar
+
+     id: 1,
+      source: 'Twitter',
+       user: '@TruthSeeker26', 
+       msg: 'Reports of EVM malfunction in Zone 4! People returning home.'
+       , risk: 'CRITICAL', 
+       status: 'UNVERIFIED', 
+       time: '2m ago'
